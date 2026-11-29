@@ -216,6 +216,11 @@ test_that("boolean df comparison works", {
 
 test_that("error messages are correct", {
   expect_error(
+    compare_df_cols(),
+    regexp = "At least one data.frame or list of data.frames must be given with `...`.",
+    fixed = TRUE
+  )
+  expect_error(
     compare_df_cols("A"),
     regexp = "Input given with.*Argument number 1 is not."
   )
