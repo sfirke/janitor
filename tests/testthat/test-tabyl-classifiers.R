@@ -175,3 +175,63 @@ test_that("a one-way tabyl that lost its attributes stays one_way, #527", {
   plain <- data.frame(x = c("a", "b"), n = 1:2, percent = c(1 / 3, 2 / 3))
   expect_equal(attr(as_tabyl(plain), "tabyl_type"), "two_way")
 })
+
+test_that("one-way inference looks at structure, not only at column names, #527", {
+  # extra columns don't stop a one-way tabyl from being recognized
+  with_cum <- mtcars %>%
+    tabyl(cyl) %>%
+    dplyr::mutate(cum = cumsum(n))
+  expect_equal(attr(as_tabyl(with_cum), "tabyl_type"), "one_way")
+
+  # a two-way tabyl whose column variable has the values "n" and "percent" stays two-way
+  d <- data.frame(g = c("a", "b", "a"), k = c("n", "percent", "n"))
+  two <- dplyr::select(tabyl(d, g, k), dplyr::everything())
+  expect_equal(attr(as_tabyl(two), "tabyl_type"), "two_way")
+
+  # as does one whose first column value is "n"
+  d2 <- data.frame(g = c("a", "b", "a"), k = c("n", "y", "n"))
+  two_yn <- dplyr::select(tabyl(d2, g, k), dplyr::everything())
+  expect_equal(attr(as_tabyl(two_yn), "tabyl_type"), "two_way")
+
+  # variable names can't be set on a tabyl inferred to be one-way
+  expect_error(
+    as_tabyl(with_cum, row_var_name = "cyl", col_var_name = "x"),
+    "variable names are only meaningful for two-way tabyls"
+  )
+})
+
+test_that("totals added before the attributes were lost are still treated as totals, #527", {
+  two <- mtcars %>% tabyl(cyl, am)
+  stripped <- two %>%
+    adorn_totals("both") %>%
+    dplyr::select(dplyr::everything())
+  rebuilt <- as_tabyl(stripped)
+  expect_equal(attr(rebuilt, "totals"), c("row", "col"))
+  # the core is rebuilt without the totals; adorn_totals() made the first column character
+  expected_core <- untabyl(two)
+  expected_core$cyl <- as.character(expected_core$cyl)
+  expect_equal(attr(rebuilt, "core"), expected_core)
+  expect_equal(
+    untabyl(adorn_percentages(stripped, "col")),
+    untabyl(adorn_percentages(adorn_totals(two, "both"), "col"))
+  )
+  expect_error(
+    adorn_totals(stripped),
+    "trying to re-add a totals dimension that is already been added"
+  )
+
+  # a last row or column that merely is named "Total" is data
+  not_totals <- data.frame(x = c("a", "Total"), y = c(1, 5), Total = c(3, 4)) %>%
+    as_tabyl() %>%
+    dplyr::select(dplyr::everything())
+  expect_null(attr(as_tabyl(not_totals), "totals"))
+})
+
+test_that("a core is not rebuilt from values that are not counts, #527", {
+  pcts <- mtcars %>%
+    tabyl(cyl, am) %>%
+    adorn_percentages() %>%
+    dplyr::select(dplyr::everything())
+  expect_null(attr(as_tabyl(pcts), "core"))
+  expect_equal(attr(as_tabyl(pcts), "tabyl_type"), "two_way")
+})

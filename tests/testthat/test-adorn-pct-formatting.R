@@ -194,3 +194,13 @@ test_that("decimal.mark works", {
   )
   options(OutDec = locale_decimal_sep)
 })
+
+test_that("the n column of a one-way tabyl that lost its attributes is not formatted, #527", {
+  stripped <- mtcars %>%
+    tabyl(cyl) %>%
+    dplyr::mutate(n = n)
+  expect_null(attr(stripped, "tabyl_type"))
+  res <- adorn_pct_formatting(stripped)
+  expect_equal(res$n, c(11, 7, 14))
+  expect_equal(res$percent, c("34.4%", "21.9%", "43.8%"))
+})

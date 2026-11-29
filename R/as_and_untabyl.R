@@ -34,7 +34,9 @@
 #' @param col_var_name (optional) the name of the variable in the column
 #'   dimension; used by `adorn_title()`.
 #' @return Returns the same data.frame, but with the additional class of "tabyl"
-#'   and the attribute "core".
+#'   and the attribute "core".  If `dat` is a `tabyl` that lost its attributes
+#'   (e.g., after [dplyr::mutate()] or [dplyr::select()]) and no longer holds
+#'   whole-number counts, no "core" is attached.
 #' @export
 #' @examples
 #' as_tabyl(mtcars)
@@ -57,6 +59,19 @@ as_tabyl <- function(dat, axes = 2, row_var_name = NULL, col_var_name = NULL) {
   has_core <- inherits(dat, "tabyl") && !is.null(attr(dat, "core"))
   lost_metadata <- inherits(dat, "tabyl") && !has_core
 
+  # if a one_way tabyl has as_tabyl called on it, it should stay a one_way #523
+  if (is.null(attr(dat, "tabyl_type"))) {
+    # a one_way tabyl that lost its attributes should not become a two_way, #527
+    one_way <- axes == 1 ||
+      (lost_metadata && missing(axes) && looks_like_one_way(dat))
+    attr(dat, "tabyl_type") <- if (one_way) "one_way" else "two_way"
+  }
+  # a totals row or column that was added before the attributes were lost should
+  # still be treated as totals, not as data
+  if (lost_metadata && is.null(attr(dat, "totals"))) {
+    attr(dat, "totals") <- infer_totals(dat)
+  }
+
   # assign core attribute and classes
   if (has_core) {
     # if already a tabyl, may have totals row.
@@ -67,26 +82,32 @@ as_tabyl <- function(dat, axes = 2, row_var_name = NULL, col_var_name = NULL) {
     )), ]
     row.names(attr(dat, "core")) <- 1:nrow(attr(dat, "core")) # if they're sorted in the prior step above, this resets
   } else {
-    # core goes first so dat does not yet have attributes attached to it
     core <- as.data.frame(dat)
     # as.data.frame() drops the "tabyl" class, but not leftover tabyl attributes
+    attr(core, "core") <- NULL
     attr(core, "totals") <- NULL
     attr(core, "tabyl_type") <- NULL
     attr(core, "var_names") <- NULL
-    attr(dat, "core") <- core
-  }
-
-  # if a one_way tabyl has as_tabyl called on it, it should stay a one_way #523
-  if (is.null(attr(dat, "tabyl_type"))) {
-    # a one_way tabyl that lost its attributes should not become a two_way, #527
-    one_way <- axes == 1 ||
-      (lost_metadata && missing(axes) && looks_like_one_way(dat))
-    attr(dat, "tabyl_type") <- if (one_way) "one_way" else "two_way"
+    if ("row" %in% attr(dat, "totals")) {
+      core <- core[-nrow(core), , drop = FALSE]
+      if (is.factor(core[[1]])) {
+        core[[1]] <- droplevels(core[[1]])
+      }
+    }
+    if ("col" %in% attr(dat, "totals")) {
+      core <- core[-ncol(core)]
+    }
+    # The values of a tabyl that lost its attributes may no longer be counts,
+    # e.g., after adorn_percentages().  Leave such a tabyl without a core, so that
+    # adorn_ns() errors instead of presenting percentages as Ns, #527.
+    if (!lost_metadata || holds_counts(core, attr(dat, "tabyl_type"))) {
+      attr(dat, "core") <- core
+    }
   }
   class(dat) <- c("tabyl", setdiff(class(dat), "tabyl"))
 
   if (!missing(row_var_name) | !missing(col_var_name)) {
-    if (axes != 2) {
+    if (!"two_way" %in% attr(dat, "tabyl_type")) {
       stop("variable names are only meaningful for two-way tabyls")
     }
     attr(dat, "var_names") <- list(row = row_var_name, col = col_var_name)
@@ -95,12 +116,72 @@ as_tabyl <- function(dat, axes = 2, row_var_name = NULL, col_var_name = NULL) {
   dat
 }
 
-# Does a data.frame have the column names of a one-way tabyl?
-# Used to recover the tabyl_type of a one-way tabyl that lost its attributes.
+# Is this a one-way tabyl, including one that lost its attributes, e.g., to
+# dplyr::mutate() or dplyr::select(), #527?
+is_one_way <- function(dat) {
+  "one_way" %in% attr(dat, "tabyl_type") ||
+    (inherits(dat, "tabyl") && is.null(attr(dat, "tabyl_type")) && looks_like_one_way(dat))
+}
+
+# Does a data.frame have the structure of a one-way tabyl?  Used to recover the
+# tabyl_type of a one-way tabyl that lost its attributes.  The second column must
+# be `n` and there must be a `percent` column that is in proportion to `n`, which
+# tells it apart from a two-way tabyl whose column variable has the values "n"
+# and "percent".  Scaling or rounding `percent`, or adding other columns, is fine.
 looks_like_one_way <- function(dat) {
-  other_cols <- names(dat)[-1]
-  identical(other_cols, c("n", "percent")) ||
-    identical(other_cols, c("n", "percent", "valid_percent"))
+  if (ncol(dat) < 3 || !identical(names(dat)[2], "n") || !"percent" %in% names(dat)) {
+    return(FALSE)
+  }
+  n <- dat[["n"]]
+  percent <- dat[["percent"]]
+  if (!is.numeric(n)) {
+    return(FALSE)
+  }
+  if (!is.numeric(percent)) {
+    return(TRUE) # e.g., formatted as a string
+  }
+  shares <- function(x) x / sum(x, na.rm = TRUE)
+  isTRUE(all.equal(shares(n), shares(percent), tolerance = 0.01))
+}
+
+# Which totals does a tabyl that lost its attributes already have?  Only totals
+# with the default name "Total" are recognized, and only if their values are in
+# fact the sums of the other rows / columns.
+infer_totals <- function(dat) {
+  numeric_cols <- setdiff(which(vapply(dat, is.numeric, logical(1))), 1)
+  last_row <- nrow(dat)
+  last_col <- ncol(dat)
+  same <- function(x, y) isTRUE(all.equal(as.numeric(x), as.numeric(y)))
+
+  has_row <- last_row > 1 &&
+    as.character(dat[[1]][last_row]) %in% "Total" &&
+    all(vapply(
+      numeric_cols,
+      function(i) same(dat[[i]][last_row], sum(dat[[i]][-last_row], na.rm = TRUE)),
+      logical(1)
+    ))
+  summed_cols <- setdiff(numeric_cols, last_col)
+  has_col <- identical(names(dat)[last_col], "Total") &&
+    last_col %in% numeric_cols &&
+    length(summed_cols) > 0 &&
+    same(dat[[last_col]], rowSums(as.data.frame(dat)[summed_cols], na.rm = TRUE))
+
+  totals <- c("row", "col")[c(has_row, has_col)]
+  if (length(totals) == 0) NULL else totals
+}
+
+# Are the values that would make up a rebuilt core whole numbers, i.e., plausibly counts?
+holds_counts <- function(core, tabyl_type) {
+  count_cols <- if ("one_way" %in% tabyl_type) {
+    2
+  } else {
+    setdiff(which(vapply(core, is.numeric, logical(1))), 1)
+  }
+  all(vapply(
+    core[count_cols],
+    function(x) is.numeric(x) && all(x == round(x), na.rm = TRUE),
+    logical(1)
+  ))
 }
 
 #' Remove `tabyl` attributes from a data.frame.

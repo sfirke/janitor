@@ -28,7 +28,7 @@ These are all minor breaking changes resulting from enhancements and are not exp
 
 * `clean_names()` for sf objects now works in cases when the sf_column is not the last column name (fix #578, thanks to @ar-puuk for reporting and @billdenney for fixing)
 
-* `adorn_totals()`, `adorn_percentages()`, and `as_tabyl()` no longer fail with `argument of length 0` on a `tabyl` that lost its attributes, as happens after `dplyr::mutate()` or `dplyr::select()` (#527, thanks @larry77 for reporting). The missing metadata is rebuilt from the current values; a one-way `tabyl` is recognized by its column names (`n`, `percent`, and optionally `valid_percent`) so it stays one-way. `adorn_ns()` cannot recover the original Ns in this situation, and now says so in its error message, pointing to the `ns` argument. `adorn_title()` also no longer errors on such an input.
+* `adorn_totals()`, `adorn_percentages()`, and `as_tabyl()` no longer fail with `argument of length 0` on a `tabyl` that lost its attributes, as happens after `dplyr::mutate()` or `dplyr::select()` (#527, thanks @larry77 for reporting). The missing metadata is rebuilt from the current values: a one-way `tabyl` is recognized by its `n` and `percent` columns so it stays one-way, and a totals row or column with the default name `"Total"` is still treated as totals. `adorn_ns()` can use the rebuilt Ns only if the values were still counts when the attributes were lost; otherwise it now says so in its error message, pointing to the `ns` argument. `adorn_title()` on such an input asks for `col_name` instead of failing, and `chisq.test()` and `fisher.test()` give their intended error message.
 
 ## Refactoring
 

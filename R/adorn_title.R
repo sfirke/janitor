@@ -53,8 +53,9 @@ adorn_title <- function(dat, placement = "top", row_name, col_name) {
 
     rlang::arg_match0(placement, c("top", "combined"))
 
+    one_way <- is_one_way(dat)
     if (inherits(dat, "tabyl")) {
-      if ("one_way" %in% attr(dat, "tabyl_type")) {
+      if (one_way) {
         warning(
           "adorn_title is meant for two-way tabyls, calling it on a one-way tabyl may not yield a meaningful result"
         )
@@ -65,6 +66,14 @@ adorn_title <- function(dat, placement = "top", row_name, col_name) {
         stop("When input is not a data.frame of class tabyl, a value must be specified for the col_name argument.")
       }
       col_var <- attr(dat, "var_names")$col
+      if (is.null(col_var) && !one_way) {
+        # not created by tabyl(), or its attributes were removed, e.g., by dplyr::mutate() or dplyr::select(), #527
+        stop(
+          "This tabyl does not have the name of its column variable stored, which can happen when it is ",
+          "modified with a function like dplyr::mutate() or dplyr::select(). ",
+          "Specify a value for the col_name argument."
+        )
+      }
     } else {
       if (!is.character(col_name)) {
         stop("col_name must be a string")
@@ -79,11 +88,10 @@ adorn_title <- function(dat, placement = "top", row_name, col_name) {
       names(dat)[1] <- row_name
       row_var <- row_name
     } else {
-      if (inherits(dat, "tabyl")) {
+      # for non-tabyl input or a tabyl without stored names, use first existing name
+      row_var <- names(dat)[1]
+      if (inherits(dat, "tabyl") && !is.null(attr(dat, "var_names")$row)) {
         row_var <- attr(dat, "var_names")$row
-      } else {
-        # for non-tabyl input, if no row_name supplied, use first existing name
-        row_var <- names(dat)[1]
       }
     }
 

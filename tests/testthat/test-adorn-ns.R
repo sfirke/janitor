@@ -260,3 +260,26 @@ test_that("adorn_ns() gives an informative error when a tabyl lost its core, #52
     "27.3%  (3)"
   )
 })
+
+test_that("adorn_ns() does not present percentages as Ns after a core is lost, #527", {
+  stripped <- mtcars %>%
+    tabyl(cyl, am) %>%
+    adorn_percentages() %>%
+    dplyr::mutate(`0` = `0`) %>%
+    adorn_totals("col") %>%
+    adorn_pct_formatting()
+  expect_error(
+    adorn_ns(stripped),
+    "this tabyl has lost its \"core\" attribute",
+    fixed = TRUE
+  )
+  # when the values are still counts, the Ns are available
+  counts <- mtcars %>%
+    tabyl(cyl, am) %>%
+    dplyr::mutate(`0` = `0`) %>%
+    adorn_totals("col") %>%
+    adorn_percentages() %>%
+    adorn_pct_formatting() %>%
+    adorn_ns()
+  expect_equal(counts$`0`, c("27.3%  (3)", "57.1%  (4)", "85.7% (12)"))
+})

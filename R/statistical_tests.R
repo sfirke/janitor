@@ -64,7 +64,7 @@ chisq.test.tabyl <- function(x, tabyl_results = TRUE, ...) {
   dname <- deparse(substitute(x))
 
   # check if table is a two-way tabyl
-  if (!(inherits(x, "tabyl") && attr(x, "tabyl_type") == "two_way")) {
+  if (!(inherits(x, "tabyl") && "two_way" %in% attr(x, "tabyl_type"))) {
     stop("chisq.test.tabyl() must be applied to a two-way tabyl object")
   }
 
@@ -173,7 +173,7 @@ fisher.test.tabyl <- function(x, ...) {
   dname <- deparse(substitute(x))
 
   # check if table is a two-way tabyl
-  if (!(inherits(x, "tabyl") && attr(x, "tabyl_type") == "two_way")) {
+  if (!(inherits(x, "tabyl") && "two_way" %in% attr(x, "tabyl_type"))) {
     stop("fisher.test.tabyl() must be applied to a two-way tabyl object")
   }
 

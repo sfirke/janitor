@@ -78,7 +78,7 @@ adorn_pct_formatting <- function(dat, digits = 1, rounding = "half to even", aff
     }
 
 
-    if ("one_way" %in% attr(dat, "tabyl_type")) {
+    if (is_one_way(dat)) {
       cols_to_adorn <- setdiff(numeric_cols, 2) # so that it works on a one-way tabyl
     }
 

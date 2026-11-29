@@ -22,7 +22,9 @@ dimension; used by \code{adorn_title()}.}
 }
 \value{
 Returns the same data.frame, but with the additional class of "tabyl"
-and the attribute "core".
+and the attribute "core".  If \code{dat} is a \code{tabyl} that lost its attributes
+(e.g., after \code{\link[dplyr:mutate]{dplyr::mutate()}} or \code{\link[dplyr:select]{dplyr::select()}}) and no longer holds
+whole-number counts, no "core" is attached.
 }
 \description{
 A \code{tabyl} is a \code{data.frame} containing counts of a variable or
