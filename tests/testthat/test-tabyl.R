@@ -137,6 +137,14 @@ test_that("3-way tabyl keeps numeric values in column 1 exactly", {
   expect_identical(res[["0"]]$x, c(0.1 + 0.2, 2))
 })
 
+test_that("3-way tabyl keeps distinct doubles that print alike apart in column 1", {
+  # as.character() gives "0.3" for both values
+  df <- data.frame(x = c(0.3, 0.1 + 0.2), a = 1:2, b = 1)
+  res <- tabyl(df, x, a, b, show_missing_levels = FALSE)[["1"]]
+  expect_identical(res$x, c(0.3, 0.1 + 0.2))
+  expect_identical(attr(res, "core")$x, c(0.3, 0.1 + 0.2))
+})
+
 # bad inputs
 
 test_that("failure occurs when passed unsupported types", {

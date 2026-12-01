@@ -345,11 +345,17 @@ reset_1st_col_status <- function(dat, new_class, lvls, values) {
   dat
 }
 
-# Map x (possibly converted to factor or character) back to the matching
+# Map x, when it was converted to factor or character, back to the matching
 # elements of `values`, keeping the class and attributes of `values`.
 # Matching is on as.character(), which is how as.factor() labels its levels.
 # Setting class() on a character vector is not enough: it coerces only basic
 # types (numeric, integer, logical) and yields invalid Date/POSIXct objects, #592.
+# Any other x already has its original class and values, and is returned as is:
+# as.character() keeps 15 significant digits, so matching on it would map
+# distinct doubles such as 0.3 and 0.1 + 0.2 to the same value.
 restore_original_values <- function(x, values) {
+  if (!is.factor(x) && !is.character(x)) {
+    return(x)
+  }
   values[match(as.character(x), as.character(values))]
 }
