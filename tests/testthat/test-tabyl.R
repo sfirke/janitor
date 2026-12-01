@@ -137,6 +137,14 @@ test_that("3-way tabyl keeps numeric values in column 1 exactly", {
   expect_identical(res[["0"]]$x, c(0.1 + 0.2, 2))
 })
 
+test_that("3-way tabyl keeps distinct doubles that print alike apart in column 1", {
+  # as.character() gives "0.3" for both values
+  df <- data.frame(x = c(0.3, 0.1 + 0.2), a = 1:2, b = 1)
+  res <- tabyl(df, x, a, b, show_missing_levels = FALSE)[["1"]]
+  expect_identical(res$x, c(0.3, 0.1 + 0.2))
+  expect_identical(attr(res, "core")$x, c(0.3, 0.1 + 0.2))
+})
+
 # bad inputs
 
 test_that("failure occurs when passed unsupported types", {
@@ -235,12 +243,12 @@ test_that("fails if called on a non-data.frame list", { # it's not meant to do t
 test_that("show_missing_levels parameter works", {
   z <- structure(
     list(
-      a = structure(1, .Label = c("hi", "lo"), class = "factor"),
-      b = structure(2, .Label = c("big", "small"), class = "factor"),
-      new = structure(1, .Label = c("lvl1", "lvl2"), class = "factor")
+      a = structure(1L, levels = c("hi", "lo"), class = "factor"),
+      b = structure(2L, levels = c("big", "small"), class = "factor"),
+      new = structure(1L, levels = c("lvl1", "lvl2"), class = "factor")
     ),
     row.names = c(NA, -1L), class = c("tbl_df", "tbl", "data.frame"),
-    .Names = c("a", "b", "new")
+    names = c("a", "b", "new")
   )
 
   expect_equal(
