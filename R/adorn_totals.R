@@ -119,7 +119,7 @@ adorn_totals <- function(dat, where = "row", fill = "-", na.rm = TRUE, name = "T
       }
 
       if (is.character(fill)) { # if fill is a string, keep original implementation
-        col_totals <- purrr::map_df(dat, col_sum)
+        col_totals <- dplyr::bind_rows(purrr::map(dat, col_sum))
         not_totaled_cols <- setdiff(1:length(col_totals), cols_to_total)
         col_totals[not_totaled_cols] <- fill # reset numeric columns that weren't to be totaled
         dat[not_totaled_cols] <- lapply(dat[not_totaled_cols], as.character) # type compatibility for bind_rows
@@ -127,7 +127,7 @@ adorn_totals <- function(dat, where = "row", fill = "-", na.rm = TRUE, name = "T
         cols_idx <- seq_along(dat) # get col indexes
         names(cols_idx) <- names(dat) # name them using dat names
 
-        col_totals <- purrr::map_df(cols_idx, function(i) {
+        col_totals <- dplyr::bind_rows(purrr::map(cols_idx, function(i) {
           if (is.numeric(dat[[i]]) && !i %in% cols_to_total) { # check if numeric and not to be totaled
             switch(typeof(dat[[i]]), # and set to NA
               "integer" = NA_integer_,
@@ -137,7 +137,7 @@ adorn_totals <- function(dat, where = "row", fill = "-", na.rm = TRUE, name = "T
           } else { # otherwise run col_sum on the rest
             col_sum(dat[[i]])
           }
-        })
+        }))
 
         if (!is.character(dat[[1]]) && !1 %in% cols_to_total) {
           # convert first col to character so that name can be appended
