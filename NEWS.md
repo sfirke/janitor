@@ -38,7 +38,7 @@ These are all minor breaking changes resulting from enhancements and are not exp
 
 * Restyle the package and vignettes according to the [tidyverse style guide](https://style.tidyverse.org) (#548, @olivroy)
 
-* The minimum versions of dplyr (1.1.0), tidyr (1.2.0) and rlang (0.4.7) now match the functions janitor already uses: `dplyr::where()`, the `names_sort` argument and anonymous-function `values_fn` of `tidyr::pivot_wider()`, and `rlang::arg_match0()`. The earlier minimums did not provide them.
+* The minimum versions of dplyr (1.1.0), tidyr (1.2.0) and rlang (0.4.7) now match the functions janitor already uses: `dplyr::where()`, the `names_sort` argument and anonymous-function `values_fn` of `tidyr::pivot_wider()`, and `rlang::arg_match0()`. The earlier minimums did not provide them. dplyr 1.1.0 requires R 3.4.0, so janitor now declares `R (>= 3.4.0)`.
 
 # janitor 2.2.1 (2024-12-22)
 
