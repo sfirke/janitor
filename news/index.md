@@ -96,6 +96,14 @@ not expected to affect the vast majority of users.
   [\#592](https://github.com/sfirke/janitor/issues/592), thanks to
   [@chris-beech](https://github.com/chris-beech) for reporting)
 
+- Two- and three-way
+  [`tabyl()`](https://sfirke.github.io/janitor/reference/tabyl.md) calls
+  no longer error on factors that carry the `"labelled"` class added by
+  `Hmisc::label()`; the label is shown as the first column’s name, as
+  for other labelled variables (fix
+  [\#594](https://github.com/sfirke/janitor/issues/594), thanks to
+  [@jackahall](https://github.com/jackahall) for reporting)
+
 ### Refactoring
 
 - Remove dplyr verbs superseded in dplyr 1.0.0
