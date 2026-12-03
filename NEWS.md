@@ -28,6 +28,8 @@ These are all minor breaking changes resulting from enhancements and are not exp
 
 * `clean_names()` for sf objects now works in cases when the sf_column is not the last column name (fix #578, thanks to @ar-puuk for reporting and @billdenney for fixing)
 
+* `adorn_totals()`, `adorn_percentages()`, and `as_tabyl()` no longer fail with `argument of length 0` on a `tabyl` that lost its attributes, as happens after `dplyr::mutate()` or `dplyr::select()` (#527, thanks @larry77 for reporting). The missing metadata is rebuilt from the current values: a one-way `tabyl` is recognized by its `n` and `percent` columns so it stays one-way, and a totals row or column with the default name `"Total"` is still treated as totals. `adorn_ns()` can use the rebuilt Ns only if the values were still counts when the attributes were lost; otherwise it now says so in its error message, pointing to the `ns` argument. `adorn_title()` on such an input asks for `col_name` instead of failing, and `chisq.test()` and `fisher.test()` give their intended error message.
+
 * A three-way `tabyl()` now keeps the values of a Date or POSIXct first variable; they previously became `NA` with a warning. Numeric first variables now keep their exact values instead of being rounded through `as.character()` (fix #592, thanks to @chris-beech for reporting)
 
 * Two- and three-way `tabyl()` calls no longer error on factors that carry the `"labelled"` class added by `Hmisc::label()`; the label is shown as the first column's name, as for other labelled variables (fix #594, thanks to @jackahall for reporting)

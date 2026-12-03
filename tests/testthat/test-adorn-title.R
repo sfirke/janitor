@@ -163,3 +163,34 @@ test_that("automatically invokes purrr::map when called on a 3-way tabyl", {
     purrr::map(three, adorn_title, "combined", "cyl", "am")
   )
 })
+
+test_that("adorn_title() works on a tabyl that lost its attributes, #527", {
+  stripped <- mtcars %>%
+    tabyl(cyl, am) %>%
+    dplyr::select(dplyr::everything())
+  expect_equal(
+    names(adorn_title(stripped, row_name = "cyl", col_name = "am")),
+    c("", "am", "")
+  )
+})
+
+test_that("adorn_title() asks for col_name when a tabyl has no stored names, #527", {
+  stripped <- mtcars %>%
+    tabyl(cyl, am) %>%
+    dplyr::select(dplyr::everything())
+  expect_error(
+    adorn_title(stripped),
+    "Specify a value for the col_name argument",
+    fixed = TRUE
+  )
+  expect_error(
+    adorn_title(stripped, "combined"),
+    "Specify a value for the col_name argument",
+    fixed = TRUE
+  )
+  # the row name falls back to the name of the first column
+  expect_equal(
+    names(adorn_title(stripped, "combined", col_name = "am")),
+    c("cyl/am", "0", "1")
+  )
+})

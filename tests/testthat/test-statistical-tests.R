@@ -124,3 +124,17 @@ test_that("totals are excluded from the statistical tests, #385", {
     "detected a totals row"
   )
 })
+
+test_that("a tabyl that lost its attributes gives the intended error, #527", {
+  stripped <- dplyr::select(tabyl(mtcars, cyl, am), dplyr::everything())
+  expect_error(
+    chisq.test(stripped),
+    "chisq.test.tabyl() must be applied to a two-way tabyl object",
+    fixed = TRUE
+  )
+  expect_error(
+    fisher.test(stripped),
+    "fisher.test.tabyl() must be applied to a two-way tabyl object",
+    fixed = TRUE
+  )
+})

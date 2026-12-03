@@ -241,14 +241,10 @@ test_that("fails if called on a non-data.frame list", { # it's not meant to do t
 # showing missing factor levels
 
 test_that("show_missing_levels parameter works", {
-  z <- structure(
-    list(
-      a = structure(1L, levels = c("hi", "lo"), class = "factor"),
-      b = structure(2L, levels = c("big", "small"), class = "factor"),
-      new = structure(1L, levels = c("lvl1", "lvl2"), class = "factor")
-    ),
-    row.names = c(NA, -1L), class = c("tbl_df", "tbl", "data.frame"),
-    names = c("a", "b", "new")
+  z <- dplyr::tibble(
+    a = factor("hi", levels = c("hi", "lo")),
+    b = factor("small", levels = c("big", "small")),
+    new = factor("lvl1", levels = c("lvl1", "lvl2"))
   )
 
   expect_equal(
