@@ -27,14 +27,14 @@ A vector of numbers \>= 0 and \<86400
 
 `time_value` may be one of the following formats:
 
-- numericThe input must be a value from 0 to 1 (exclusive of 1); this
-  value is returned as-is.
+- **numeric**: The input must be a value from 0 to 1 (exclusive of 1);
+  this value is returned as-is.
 
-- POSIXlt or POSIXctThe input must be on the day 1899-12-31 (any other
-  day will cause an error). The time of day is extracted and converted
-  to a fraction of a day.
+- **POSIXlt or POSIXct**: The input must be on the day 1899-12-31 (any
+  other day will cause an error). The time of day is extracted and
+  converted to a fraction of a day.
 
-- characterAny of the following (or a mixture of the choices):
+- **character**: Any of the following (or a mixture of the choices):
 
   - A character string that is a number between 0 and 1 (exclusive of
     1). This value will be converted like a numeric value.

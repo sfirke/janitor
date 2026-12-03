@@ -14,10 +14,6 @@ and
 mu_to_u
 ```
 
-## Format
-
-An object of class `character` of length 10.
-
 ## Details
 
 See the help in

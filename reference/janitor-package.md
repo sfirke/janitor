@@ -27,6 +27,10 @@ Useful links:
 
 **Maintainer**: Sam Firke <samuel.firke@gmail.com>
 
+Authors:
+
+- Sam Firke <samuel.firke@gmail.com>
+
 Other contributors:
 
 - Bill Denney <wdenney@humanpredictions.com> \[contributor\]
