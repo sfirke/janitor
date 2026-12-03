@@ -22,7 +22,7 @@ clean_names(dat, ...)
 \item{dat}{The input \code{data.frame}.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=make_clean_names]{make_clean_names}}
+  Arguments passed on to \code{\link{make_clean_names}}
   \describe{
     \item{\code{case}}{The desired target case (default is \code{"snake"}) will be
 passed to \code{snakecase::to_any_case()} with the exception of "old_janitor",
@@ -132,11 +132,25 @@ mtcars \%>\%
 x \%>\%
   clean_names(case = "upper_camel", abbreviations = c("ID", "DOB"))
 
+# --- Keeping the original names as column labels ---
+x_labelled <- clean_names(x, set_labels = TRUE)
+names(x_labelled)
+# each column's "label" attribute holds its original name:
+sapply(x_labelled, attr, "label")
+
+# Labels are shown by RStudio's data viewer and used by packages such as gt.
+# (not run) use the labels as ggplot2 axis titles, or restore the old names:
+# library(ggplot2)
+# ggplot(x_labelled, aes(case_id, dob)) +
+#   geom_point() +
+#   ggeasy::easy_labs()
+# sjlabelled::label_to_colnames(x_labelled)
+
 }
 \seealso{
-Other Set names: 
-\code{\link{find_header}()},
+Other Set names:
+\code{\link[=find_header]{find_header()}},
 \code{\link{mu_to_u}},
-\code{\link{row_to_names}()}
+\code{\link[=row_to_names]{row_to_names()}}
 }
 \concept{Set names}

@@ -111,6 +111,40 @@ test_that("column1 stays its original data type per #168, in both resulting taby
   }
 })
 
+test_that("3-way tabyl keeps Date and POSIXct values in column 1, #592", {
+  dates <- as.Date(c("2025-01-01", "2025-01-02"))
+  times <- as.POSIXct(c("2025-01-01 10:00:00", "2025-01-02 11:30:00"), tz = "America/New_York")
+  for (col1 in list(dates, times)) {
+    df <- data.frame(x = col1[c(1, 1, 2)], a = c(1, 1, 2), b = c(1, 0, 1))
+    for (j in c(TRUE, FALSE)) {
+      expect_no_warning(res <- tabyl(df, x, a, b, show_missing_levels = j))
+      expect_equal(res[["1"]]$x, col1)
+      expect_equal(attr(res[["1"]], "core")$x, col1)
+      expect_equal(res[["0"]]$x, if (j) col1 else col1[1])
+      expect_equal(attr(res[["0"]], "core")$x, if (j) col1 else col1[1])
+    }
+  }
+  # counts are unaffected
+  res <- tabyl(df, x, a, b)
+  expect_equal(res[["1"]][["1"]], c(1L, 0L))
+  expect_equal(res[["1"]][["2"]], c(0L, 1L))
+})
+
+test_that("3-way tabyl keeps numeric values in column 1 exactly", {
+  df <- data.frame(x = c(0.1 + 0.2, 0.1 + 0.2, 2), a = c(1, 1, 2), b = c(1, 0, 1))
+  res <- tabyl(df, x, a, b)
+  expect_identical(res[["1"]]$x, c(0.1 + 0.2, 2))
+  expect_identical(res[["0"]]$x, c(0.1 + 0.2, 2))
+})
+
+test_that("3-way tabyl keeps distinct doubles that print alike apart in column 1", {
+  # as.character() gives "0.3" for both values
+  df <- data.frame(x = c(0.3, 0.1 + 0.2), a = 1:2, b = 1)
+  res <- tabyl(df, x, a, b, show_missing_levels = FALSE)[["1"]]
+  expect_identical(res$x, c(0.3, 0.1 + 0.2))
+  expect_identical(attr(res, "core")$x, c(0.3, 0.1 + 0.2))
+})
+
 # bad inputs
 
 test_that("failure occurs when passed unsupported types", {
@@ -207,10 +241,14 @@ test_that("fails if called on a non-data.frame list", { # it's not meant to do t
 # showing missing factor levels
 
 test_that("show_missing_levels parameter works", {
-  z <- dplyr::tibble(
-    a = factor("hi", levels = c("hi", "lo")),
-    b = factor("small", levels = c("big", "small")),
-    new = factor("lvl1", levels = c("lvl1", "lvl2"))
+  z <- structure(
+    list(
+      a = structure(1L, levels = c("hi", "lo"), class = "factor"),
+      b = structure(2L, levels = c("big", "small"), class = "factor"),
+      new = structure(1L, levels = c("lvl1", "lvl2"), class = "factor")
+    ),
+    row.names = c(NA, -1L), class = c("tbl_df", "tbl", "data.frame"),
+    names = c("a", "b", "new")
   )
 
   expect_equal(
@@ -400,6 +438,32 @@ test_that("tabyl works with label attributes (#394)", {
   expect_named(tab2, c("Number of cyl", "0", "1"))
   tab3 <- tabyl(mt_label, cyl, am, vs)
   expect_equal(names(tab3[[1]])[1], "Number of cyl")
+})
+
+test_that("tabyl works with Hmisc-style labelled factors, #594", {
+  # Hmisc::label<- on a factor gives class c("labelled", "factor")
+  d <- data.frame(v3 = c("m", "m", "n"))
+  d$var1 <- structure(factor(c("a", "b", "a")), label = "Label 1", class = c("labelled", "factor"))
+  d$var2 <- structure(factor(c("x", "y", "x")), label = "Label 2", class = c("labelled", "factor"))
+
+  expect_equal(
+    untabyl(tabyl(d, var1, var2)),
+    data.frame(`Label 1` = factor(c("a", "b")), x = c(2L, 0L), y = c(0L, 1L), check.names = FALSE)
+  )
+  expect_equal(
+    untabyl(tabyl(d, var2, var1)),
+    data.frame(`Label 2` = factor(c("x", "y")), a = c(2L, 0L), b = c(0L, 1L), check.names = FALSE)
+  )
+  res3 <- tabyl(d, var1, var2, v3)
+  expect_named(res3, c("m", "n"))
+  expect_equal(
+    untabyl(res3$m),
+    data.frame(`Label 1` = factor(c("a", "b")), x = c(1L, 0L), y = c(0L, 1L), check.names = FALSE)
+  )
+  expect_equal(
+    untabyl(res3$n),
+    data.frame(`Label 1` = factor(c("a", "b")), x = c(1L, 0L), y = c(0L, 0L), check.names = FALSE)
+  )
 })
 
 test_that("tabyl works with ordered 1st variable, #386", {
