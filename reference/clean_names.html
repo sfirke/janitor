@@ -276,6 +276,23 @@ stored as column labels, can be restored using <code>sjlabelled::label_to_colnam
 <span class="r-out co"><span class="r-pr">#&gt;</span>   CaseID DOB Other</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      1   2     3</span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># --- Keeping the original names as column labels ---</span></span></span>
+<span class="r-in"><span><span class="va">x_labelled</span> <span class="op">&lt;-</span> <span class="fu">clean_names</span><span class="op">(</span><span class="va">x</span>, set_labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">x_labelled</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "case_id" "dob"     "other"  </span>
+<span class="r-in"><span><span class="co"># each column's "label" attribute holds its original name:</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">x_labelled</span>, <span class="va">attr</span>, <span class="st">"label"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  case_id      dob    other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> "caseID"    "DOB"  "Other" </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Labels are shown by RStudio's data viewer and used by packages such as gt.</span></span></span>
+<span class="r-in"><span><span class="co"># (not run) use the labels as ggplot2 axis titles, or restore the old names:</span></span></span>
+<span class="r-in"><span><span class="co"># library(ggplot2)</span></span></span>
+<span class="r-in"><span><span class="co"># ggplot(x_labelled, aes(case_id, dob)) +</span></span></span>
+<span class="r-in"><span><span class="co">#   geom_point() +</span></span></span>
+<span class="r-in"><span><span class="co">#   ggeasy::easy_labs()</span></span></span>
+<span class="r-in"><span><span class="co"># sjlabelled::label_to_colnames(x_labelled)</span></span></span>
+<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
