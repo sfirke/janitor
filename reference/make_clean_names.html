@@ -11,8 +11,13 @@ to ASCII.  For example, an &quot;o&quot; with a German umlaut over it becomes &q
 the Spanish character &quot;enye&quot; becomes &quot;n&quot;.
 The order of operations is: make replacements, (optional) ASCII conversion,
 remove initial spaces and punctuation, apply base::make.names(),
-apply snakecase::to_any_case((), and add numeric suffixes
+apply snakecase::to_any_case(), and add numeric suffixes
 to resolve any duplicated names.
+Because make.names() runs before snakecase::to_any_case(), arguments
+passed on to to_any_case() see the output of make.names() rather than
+the original strings. In particular, make.names() turns &quot;&quot; into &quot;X&quot;
+(cleaned to &quot;x&quot;), so empty_fill has no effect unless
+use_make_names = FALSE.
 This function relies on snakecase::to_any_case() and can take advantage of
 its versatility.  For instance, an abbreviation like &quot;ID&quot; can have its
 capitalization preserved by passing the argument abbreviations = &quot;ID&quot;.
@@ -37,8 +42,13 @@ to ASCII.  For example, an &quot;o&quot; with a German umlaut over it becomes &q
 the Spanish character &quot;enye&quot; becomes &quot;n&quot;.
 The order of operations is: make replacements, (optional) ASCII conversion,
 remove initial spaces and punctuation, apply base::make.names(),
-apply snakecase::to_any_case((), and add numeric suffixes
+apply snakecase::to_any_case(), and add numeric suffixes
 to resolve any duplicated names.
+Because make.names() runs before snakecase::to_any_case(), arguments
+passed on to to_any_case() see the output of make.names() rather than
+the original strings. In particular, make.names() turns &quot;&quot; into &quot;X&quot;
+(cleaned to &quot;x&quot;), so empty_fill has no effect unless
+use_make_names = FALSE.
 This function relies on snakecase::to_any_case() and can take advantage of
 its versatility.  For instance, an abbreviation like &quot;ID&quot; can have its
 capitalization preserved by passing the argument abbreviations = &quot;ID&quot;.
@@ -103,8 +113,13 @@ to ASCII.  For example, an "o" with a German umlaut over it becomes "o", and
 the Spanish character "enye" becomes "n".</p>
 <p>The order of operations is: make replacements, (optional) ASCII conversion,
 remove initial spaces and punctuation, apply <code><a href="https://rdrr.io/r/base/make.names.html" class="external-link">base::make.names()</a></code>,
-apply <code>snakecase::to_any_case(()</code>, and add numeric suffixes
+apply <code><a href="https://rdrr.io/pkg/snakecase/man/to_any_case.html" class="external-link">snakecase::to_any_case()</a></code>, and add numeric suffixes
 to resolve any duplicated names.</p>
+<p>Because <code><a href="https://rdrr.io/r/base/make.names.html" class="external-link">make.names()</a></code> runs before <code><a href="https://rdrr.io/pkg/snakecase/man/to_any_case.html" class="external-link">snakecase::to_any_case()</a></code>, arguments
+passed on to <code>to_any_case()</code> see the output of <code><a href="https://rdrr.io/r/base/make.names.html" class="external-link">make.names()</a></code> rather than
+the original strings. In particular, <code><a href="https://rdrr.io/r/base/make.names.html" class="external-link">make.names()</a></code> turns <code>""</code> into <code>"X"</code>
+(cleaned to <code>"x"</code>), so <code>empty_fill</code> has no effect unless
+<code>use_make_names = FALSE</code>.</p>
 <p>This function relies on <code><a href="https://rdrr.io/pkg/snakecase/man/to_any_case.html" class="external-link">snakecase::to_any_case()</a></code> and can take advantage of
 its versatility.  For instance, an abbreviation like "ID" can have its
 capitalization preserved by passing the argument <code>abbreviations = "ID"</code>.
@@ -264,6 +279,12 @@ by the supplied string to this argument.</p></dd>
 <span class="r-in"><span><span class="co"># if you prefer camelCase variable names:</span></span></span>
 <span class="r-in"><span><span class="fu">make_clean_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="st">"small_camel"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nameWithSpace" "twoWords"      "total2009"    </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># empty_fill applies only when make.names() is not used:</span></span></span>
+<span class="r-in"><span><span class="fu">make_clean_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A 1"</span>, <span class="st">""</span><span class="op">)</span>, empty_fill <span class="op">=</span> <span class="st">"missing"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_1" "x"  </span>
+<span class="r-in"><span><span class="fu">make_clean_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A 1"</span>, <span class="st">""</span><span class="op">)</span>, empty_fill <span class="op">=</span> <span class="st">"missing"</span>, use_make_names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_1"     "missing"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># similar to janitor::clean_names(poorly_named_df):</span></span></span>
 <span class="r-in"><span><span class="co"># not run:</span></span></span>
