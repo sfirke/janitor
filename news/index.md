@@ -87,6 +87,15 @@ not expected to affect the vast majority of users.
   [@ar-puuk](https://github.com/ar-puuk) for reporting and
   [@billdenney](https://github.com/billdenney) for fixing)
 
+- A three-way
+  [`tabyl()`](https://sfirke.github.io/janitor/reference/tabyl.md) now
+  keeps the values of a Date or POSIXct first variable; they previously
+  became `NA` with a warning. Numeric first variables now keep their
+  exact values instead of being rounded through
+  [`as.character()`](https://rdrr.io/r/base/character.html) (fix
+  [\#592](https://github.com/sfirke/janitor/issues/592), thanks to
+  [@chris-beech](https://github.com/chris-beech) for reporting)
+
 ### Refactoring
 
 - Remove dplyr verbs superseded in dplyr 1.0.0
