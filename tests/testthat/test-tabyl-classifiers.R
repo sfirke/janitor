@@ -235,3 +235,30 @@ test_that("a core is not rebuilt from values that are not counts, #527", {
   expect_null(attr(as_tabyl(pcts), "core"))
   expect_equal(attr(as_tabyl(pcts), "tabyl_type"), "two_way")
 })
+
+test_that("one-way inference handles formatted or non-numeric columns, #527", {
+  # a percent column formatted as a string still marks a one-way tabyl
+  formatted <- mtcars %>%
+    tabyl(cyl) %>%
+    adorn_pct_formatting() %>%
+    dplyr::select(dplyr::everything())
+  expect_null(attr(formatted, "tabyl_type"))
+  expect_equal(attr(as_tabyl(formatted), "tabyl_type"), "one_way")
+
+  # an `n` column that is not numeric does not
+  n_chr <- mtcars %>%
+    tabyl(cyl) %>%
+    dplyr::mutate(n = as.character(n))
+  expect_equal(attr(as_tabyl(n_chr), "tabyl_type"), "two_way")
+})
+
+test_that("a rebuilt core drops the unused Total level of a factor first column, #527", {
+  stripped <- structure(
+    list(x = factor(c("a", "b", "Total")), y = c(1, 2, 3)),
+    class = c("tabyl", "data.frame"),
+    row.names = 1:3
+  )
+  rebuilt <- as_tabyl(stripped)
+  expect_equal(attr(rebuilt, "totals"), "row")
+  expect_equal(attr(rebuilt, "core"), data.frame(x = factor(c("a", "b")), y = c(1, 2)))
+})
