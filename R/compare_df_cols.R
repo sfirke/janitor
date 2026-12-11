@@ -48,6 +48,9 @@ compare_df_cols <- function(..., return = c("all", "match", "mismatch"), bind_me
   return <- match.arg(return)
   bind_method <- match.arg(bind_method)
   args <- list(...)
+  if (length(args) == 0) {
+    stop("At least one data.frame or list of data.frames must be given with `...`.")
+  }
   mask_input_data_frame <- vapply(X = args, FUN = is.data.frame, FUN.VALUE = logical(1))
   mask_input_list <- vapply(X = args, FUN = is.list, FUN.VALUE = logical(1)) & !mask_input_data_frame
   mask_input_other <- !(mask_input_data_frame | mask_input_list)
