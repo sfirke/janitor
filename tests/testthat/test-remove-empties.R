@@ -249,3 +249,27 @@ test_that("remove_empty cutoff errors", {
     regexp = "cutoff must be used with only one of which = 'rows' or 'cols', not both"
   )
 })
+
+test_that("remove_empty can ignore identifiers when checking rows", {
+  x <- data.frame(id = 1:3, a = c(1, NA, NA), b = c(2, NA, 3))
+  expect_identical(remove_empty(x, "rows", 1, TRUE, -id), x[c(1, 3), ])
+  expect_identical(remove_empty(x, "rows", 0.5, TRUE, a:b), x[1, ])
+  expect_identical(remove_empty(x, "rows", 0.5, TRUE, a:b, again = b), x[1, ])
+  expect_identical(remove_empty(x, "rows", 1, TRUE, starts_with("absent")), x)
+  expect_error(remove_empty(x, "rows", 1, TRUE, missing_column))
+  expect_error(remove_empty(x, "rows", 1, TRUE, 4))
+})
+
+test_that("remove_empty only drops selected columns and keeps their original order", {
+  x <- data.frame(id = 1:3, keep = NA, a = c(1, NA, 3), b = NA)
+  expect_identical(remove_empty(x, "cols", 1, TRUE, b, a), x[1:3])
+  expect_identical(
+    remove_empty(x, c("rows", "cols"), 1, TRUE, a:b),
+    x[c(1, 3), 1:3]
+  )
+})
+
+test_that("remove_empty supports column selection on matrices", {
+  x <- matrix(c(1, 2, NA, 3), nrow = 2)
+  expect_identical(remove_empty(x, "rows", 1, TRUE, -1), x[2, , drop = FALSE])
+})
