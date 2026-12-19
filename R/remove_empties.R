@@ -11,13 +11,19 @@
 #'   retained.  E.g., `cutoff = 0.8` means that rows/cols that are 20% or more missing will be dropped.
 #' @param quiet Should messages be suppressed (`TRUE`) or printed
 #'   (`FALSE`) indicating the summary of empty columns or rows removed?
+#' @param ... Optional tidyselect specification of columns to check. Only
+#'   selected columns count toward the row cutoff or can be removed. Unselected
+#'   columns are kept. If the selection matches no columns, the input is returned
+#'   unchanged. By default, all columns are checked.
 #' @return Returns the object without its missing rows or columns.
 #' @family remove functions
 #' @seealso [remove_constant()] for removing
 #'   constant columns.
 #' @examples
-#' # not run:
-#' # dat %>% remove_empty("rows")
+#' # Ignore the identifier when checking for empty rows.
+#' dat <- data.frame(id = 1:3, score = c(10, NA, 32))
+#' remove_empty(dat, "rows", cutoff = 1, quiet = TRUE, -id)
+#'
 #' # addressing a common untidy-data scenario where we have a mixture of
 #' # blank values in some (character) columns and NAs in others:
 #' library(dplyr)
@@ -33,7 +39,7 @@
 #'   mutate(across(where(is.character), ~ na_if(trimws(.), ""))) %>%
 #'   remove_empty("rows")
 #' @export
-remove_empty <- function(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRUE) {
+remove_empty <- function(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRUE, ...) {
   if (missing(which) && !missing(dat)) {
     message("value for \"which\" not specified, defaulting to c(\"rows\", \"cols\")")
     which <- c("rows", "cols")
@@ -50,14 +56,25 @@ remove_empty <- function(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRU
   } else if (length(which) > 1 & cutoff != 1) {
     stop("cutoff must be used with only one of which = 'rows' or 'cols', not both")
   }
+  if (rlang::dots_n(...) == 0) {
+    cols <- seq_len(ncol(dat))
+    empty <- is.na(dat)
+  } else {
+    data <- if (is.matrix(dat)) as.data.frame(dat) else dat
+    cols <- unique(tidyselect::eval_select(rlang::expr(c(...)), data))
+    if (!length(cols)) {
+      return(dat)
+    }
+    empty <- is.na(dat[, cols, drop = FALSE])
+  }
   if ("rows" %in% which) {
     # Using different code with cutoff = 1 vs cutoff != 1 to avoid possible
     # floating point errors.
     mask_keep <-
       if (cutoff == 1) {
-        rowSums(is.na(dat)) != ncol(dat)
+        rowSums(empty) != ncol(empty)
       } else {
-        (rowSums(!is.na(dat)) / ncol(dat)) > cutoff
+        (rowSums(!empty) / ncol(empty)) > cutoff
       }
     if (!quiet) {
       remove_message(dat = dat, mask_keep = mask_keep, which = "rows", reason = "empty")
@@ -67,11 +84,14 @@ remove_empty <- function(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRU
   if ("cols" %in% which) {
     # Using different code with cutoff = 1 vs cutoff != 1 to avoid possible
     # floating point errors.
-    mask_keep <-
+    # When checking both axes, removed rows were all NA in these columns
+    # and cannot affect which columns are empty.
+    mask_keep <- rep(TRUE, ncol(dat))
+    mask_keep[cols] <-
       if (cutoff == 1) {
-        colSums(is.na(dat)) != nrow(dat)
+        colSums(empty) != nrow(empty)
       } else {
-        (colSums(!is.na(dat)) / nrow(dat)) > cutoff
+        (colSums(!empty) / nrow(empty)) > cutoff
       }
     if (!quiet) {
       remove_message(dat = dat, mask_keep = mask_keep, which = "columns", reason = "empty")

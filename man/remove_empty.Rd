@@ -4,7 +4,7 @@
 \alias{remove_empty}
 \title{Remove empty rows and/or columns from a data.frame or matrix.}
 \usage{
-remove_empty(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRUE)
+remove_empty(dat, which = c("rows", "cols"), cutoff = 1, quiet = TRUE, ...)
 }
 \arguments{
 \item{dat}{the input data.frame or matrix.}
@@ -18,6 +18,11 @@ retained.  E.g., \code{cutoff = 0.8} means that rows/cols that are 20\% or more 
 
 \item{quiet}{Should messages be suppressed (\code{TRUE}) or printed
 (\code{FALSE}) indicating the summary of empty columns or rows removed?}
+
+\item{...}{Optional tidyselect specification of columns to check. Only
+selected columns count toward the row cutoff or can be removed. Unselected
+columns are kept. If the selection matches no columns, the input is returned
+unchanged. By default, all columns are checked.}
 }
 \value{
 Returns the object without its missing rows or columns.
@@ -27,8 +32,10 @@ Removes all rows and/or columns from a data.frame or matrix that
 are composed entirely of \code{NA} values.
 }
 \examples{
-# not run:
-# dat \%>\% remove_empty("rows")
+# Ignore the identifier when checking for empty rows.
+dat <- data.frame(id = 1:3, score = c(10, NA, 32))
+remove_empty(dat, "rows", cutoff = 1, quiet = TRUE, -id)
+
 # addressing a common untidy-data scenario where we have a mixture of
 # blank values in some (character) columns and NAs in others:
 library(dplyr)
