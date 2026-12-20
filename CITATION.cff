@@ -1,0 +1,113 @@
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
+# See also: https://docs.ropensci.org/cffr/
+# ------------------------------------------------
+ 
+cff-version: 1.2.0
+message: 'To cite package "janitor" in publications use:'
+type: software
+license: MIT
+title: 'janitor: Simple Tools for Examining and Cleaning Dirty Data'
+version: 2.2.1.9000
+doi: 10.32614/CRAN.package.janitor
+identifiers:
+- type: doi
+  value: 10.32614/CRAN.package.janitor
+abstract: 'The main janitor functions can: perfectly format data.frame column names;
+  provide quick counts of variable combinations (i.e., frequency tables and crosstabs);
+  and explore duplicate records. Other janitor functions nicely format the tabulation
+  results. These tabulate-and-report functions approximate popular features of SPSS
+  and Microsoft Excel. This package follows the principles of the "tidyverse" and
+  works well with the pipe function %>%. janitor was built with beginning-to-intermediate
+  R users in mind and is optimized for user-friendliness.'
+authors:
+- family-names: Firke
+  given-names: Sam
+  email: samuel.firke@gmail.com
+- family-names: Denney
+  given-names: Bill
+  email: wdenney@humanpredictions.com
+- family-names: Haid
+  given-names: Chris
+  email: chrishaid@gmail.com
+- family-names: Knight
+  given-names: Ryan
+  email: ryangknight@gmail.com
+- family-names: Grosser
+  given-names: Malte
+  email: malte.grosser@gmail.com
+- family-names: Zadra
+  given-names: Jonathan
+  email: jonathan.zadra@sorensonimpact.com
+- family-names: Roy
+  given-names: Olivier
+- family-names: Pueyo-Ros
+  given-names: Josep
+  email: josep.pueyo@udg.edu
+preferred-citation:
+  type: generic
+  title: 'janitor: Simple Tools for Examining and Cleaning Dirty Data'
+  authors:
+  - family-names: Firke
+    given-names: Sam
+    email: samuel.firke@gmail.com
+  - family-names: Denney
+    given-names: Bill
+    email: wdenney@humanpredictions.com
+  - family-names: Haid
+    given-names: Chris
+    email: chrishaid@gmail.com
+  - family-names: Knight
+    given-names: Ryan
+    email: ryangknight@gmail.com
+  - family-names: Grosser
+    given-names: Malte
+    email: malte.grosser@gmail.com
+  - family-names: Zadra
+    given-names: Jonathan
+    email: jonathan.zadra@sorensonimpact.com
+  - family-names: Roy
+    given-names: Olivier
+  - family-names: Pueyo-Ros
+    given-names: Josep
+    email: josep.pueyo@udg.edu
+  doi: 10.32614/CRAN.package.janitor
+  url: https://sfirke.github.io/janitor/
+  abstract: 'The main janitor functions can: perfectly format data.frame column names;
+    provide quick counts of variable combinations (i.e., frequency tables and crosstabs);
+    and explore duplicate records. Other janitor functions nicely format the tabulation
+    results. These tabulate-and-report functions approximate popular features of SPSS
+    and Microsoft Excel. This package follows the principles of the "tidyverse" and
+    works well with the pipe function %>%. janitor was built with beginning-to-intermediate
+    R users in mind and is optimized for user-friendliness.'
+  keywords:
+  - data-analysis
+  - data-cleaning
+  - data-science
+  - dirty-data
+  - excel
+  - pivot-tables
+  - r
+  - spss
+  - tabulations
+  - tidyverse
+  version: 2.2.1.9000
+repository: https://CRAN.R-project.org/package=janitor
+repository-code: https://github.com/sfirke/janitor
+url: https://sfirke.github.io/janitor/
+contact:
+- family-names: Firke
+  given-names: Sam
+  email: samuel.firke@gmail.com
+keywords:
+- data-analysis
+- data-cleaning
+- data-science
+- dirty-data
+- excel
+- pivot-tables
+- r
+- spss
+- tabulations
+- tidyverse
+
